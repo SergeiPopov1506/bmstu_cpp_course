@@ -275,17 +275,23 @@ class simple_vector
 
 	friend bool operator==(const simple_vector& lhs, const simple_vector& rhs)
 	{
+		if (lhs.size_ != rhs.size_) return false;
+		for (size_t i = 0; i < lhs.size_; i++){
+			if (!(lhs.data_[i] == rhs.data_[i])) return false;
+		}
 		return true;
 	}
 
 	friend bool operator!=(const simple_vector& lhs, const simple_vector& rhs)
 	{
-		return false;
+		return !(lhs == rhs);
 	}
 
 	friend auto operator<=>(const simple_vector& lhs, const simple_vector& rhs)
 	{
-		return true;
+		if (alphabet_compare(lhs, rhs)) return std::strong_ordering::less;
+		if (alphabet_compare(rhs,lhs)) return std::strong_ordering::greater;
+		return std::strong_ordering::equal;
 	}
 
 	friend std::ostream& operator<<(std::ostream& os, const simple_vector& vec)
@@ -302,10 +308,14 @@ class simple_vector
 	}
 
    private:
-	static bool alphabet_compare(const simple_vector<T>& lhs,
-								 const simple_vector<T>& rhs)
+	static bool alphabet_compare(const simple_vector<T>& lhs, const simple_vector<T>& rhs)
 	{
-		return false;
+		const size_t min_size = std::min(lhs.size_, rhs.size_);
+		for (size_t i = 0; i < min_size; i++){
+			if (lhs.data_[i] < rhs.data_[i]) return true;
+			if (lhs.data_[i] > rhs.data_[i]) return false;
+		}
+		return lhs.size_ < rhs.size_;
 	}
 	array_ptr<T> data_;
 	size_t size_ = 0;

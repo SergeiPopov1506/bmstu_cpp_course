@@ -18,48 +18,70 @@ class simple_vector
 		using reference = T&;
 		using difference_type = std::ptrdiff_t;
 
-		iterator() = default;
+		iterator() =  default;
 
-		iterator(const iterator& other) = default;
+		iterator(const iterator& other) =  default;
 
-		iterator(std::nullptr_t) noexcept : ptr_(nullptr) {}
+		~iterator() = default;
 
-		iterator(iterator&& other) noexcept : ptr_(nullptr) {}
+		iterator(std::nullptr_t) noexcept : ptr_(nullptr) {} 
 
-		explicit iterator(pointer ptr) : ptr_(ptr) {}
+		iterator(iterator&& other) noexcept : ptr_(other.ptr_) {other.ptr_ = nullptr;}
 
-		reference operator*() const { return *ptr_; }
+		explicit iterator(pointer ptr) : ptr_(ptr) {} //
 
-		pointer operator->() const { return ptr_; }
+		reference operator*() const { return *ptr_; } //
 
-		friend pointer to_address(const iterator& it) noexcept
+		pointer operator->() const { return ptr_; } //
+
+		friend pointer to_address(const iterator& it) noexcept //
 		{
 			return it.ptr_;
 		}
 
-		iterator& operator=(const iterator& other) = default;
+		iterator& operator=(const iterator& other) = default; //
 
-		iterator& operator=(iterator&& other) noexcept { return *this; }
+		iterator& operator=(iterator&& other) noexcept { 
+			if (this != &other){
+				ptr_ = other.ptr_;
+				other.ptr_ = nullptr;
+			}
+			return *this;
+	}
 
 #pragma region Operators
-		iterator& operator++() { return *this; }
+		iterator& operator++() { 
+			ptr_++;
+			return *this;
+		 }
 
-		iterator& operator--() { return *this; }
+		iterator& operator--() { 
+			ptr_--;
+			return *this; 
+		}
 
-		iterator operator++(int) { return *this; }
+		iterator operator++(int) { 
+			iterator tmp(*this);
+			++ptr_;
+			return tmp; 
+		}
 
-		iterator operator--(int) { return *this; }
+		iterator operator--(int) {
+			iterator tmp(*this);
+			--ptr_;
+			return *this;
+		 }
 
 		explicit operator bool() const { return ptr_ != nullptr; }
 
 		friend bool operator==(const iterator& lhs, const iterator& rhs)
 		{
-			return "false";
+			return lhs.ptr_ == rhs.ptr_;
 		}
 
 		friend bool operator==(const iterator& lhs, std::nullptr_t)
 		{
-			return "false";
+			return lhs.ptr_ == nullptr;
 		}
 
 		iterator& operator=(std::nullptr_t) noexcept
@@ -70,38 +92,40 @@ class simple_vector
 
 		friend bool operator==(std::nullptr_t, const iterator& rhs)
 		{
-			return true;
+			return rhs.ptr_ == nullptr;
 		}
 
 		friend bool operator!=(const iterator& lhs, const iterator& rhs)
 		{
-			return true;
+			return lhs.ptr_ != rhs.ptr_;
 		}
 
 		iterator operator+(const difference_type& n) const noexcept
 		{
-			return nullptr;
+			return iterator(ptr_ + n);
 		}
 
 		iterator operator+=(const difference_type& n) noexcept
 		{
-			return nullptr;
+			ptr_ += n;
+			return *this;
 		}
 
 		iterator operator-(const difference_type& n) const noexcept
 		{
-			return nullptr;
+			return iterator(ptr_ - n);
 		}
 
 		iterator operator-=(const difference_type& n) noexcept
 		{
-			return nullptr;
+			ptr_ -= n;
+			return *this;
 		}
 
 		friend difference_type operator-(const iterator& end,
 										 const iterator& begin) noexcept
 		{
-			return 0;
+			return end.ptr_ - begin.ptr_;
 		}
 
 #pragma endregion
@@ -154,19 +178,25 @@ class simple_vector
 
 	typename iterator::reference operator[](size_t index) noexcept
 	{
-		return data_[0];
+		return data_[index];
 	}
 
 	typename const_iterator::reference operator[](size_t index) const noexcept
 	{
-		return data_[0];
+		return data_[index];
 	}
 
-	typename iterator::reference at(size_t index) { return data_.get()[1]; }
+	typename iterator::reference at(size_t index) { 
+		if (index >= size_){
+			throw std::out_of_range("Out of range");
+		} else return data_[index];
+	 }
 
 	typename const_iterator::reference at(size_t index) const
 	{
-		return data_.get()[1];
+		if (index >= size_){
+			throw std::out_of_range("Out of range");
+		} else return data_[index];
 	}
 
 	size_t size() const noexcept { return size_; }

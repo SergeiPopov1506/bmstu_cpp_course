@@ -166,15 +166,15 @@ class simple_vector
 		}
 	}
 
-	iterator begin() noexcept { return nullptr; }
+	iterator begin() noexcept { return iterator(data_.get()); }
 
-	iterator end() noexcept { return nullptr; }
+	iterator end() noexcept { return iterator(data_.get() + size_); }
 
 	using const_iterator = iterator;
 
-	const_iterator begin() const noexcept { return nullptr; }
+	const_iterator begin() const noexcept { return const_iterator(data_.get()); }
 
-	const_iterator end() const noexcept { return nullptr; }
+	const_iterator end() const noexcept { return const_iterator(data_.get() + size_); }
 
 	typename iterator::reference operator[](size_t index) noexcept
 	{
@@ -188,7 +188,7 @@ class simple_vector
 
 	typename iterator::reference at(size_t index) { 
 		if (index >= size_){
-			throw std::out_of_range("Out of range");
+			throw std::out_of_range("Index out of range");
 		} else return data_[index];
 	 }
 
@@ -211,25 +211,67 @@ class simple_vector
 
 	friend void swap(simple_vector& lhs, simple_vector& rhs) noexcept {lhs.swap(rhs);}
 
-	void reserve(size_t new_cap) {}
+	void reserve(size_t new_cap) {
+		if (new_cap < capacity_) return;
+		array_ptr<T> new_arr(new_cap);
+		for (std::size_t i = 0; i < size_; i++){
+			new_arr[i] = std::move(data_[i]);
+		}
+		data_ = std::move(new_arr);
+		capacity_ = new_cap;
+	}
 
-	void resize(size_t new_size) { return; }
+	void resize(size_t new_size) { 
+		if(new_size > capacity_){
+			reserve(std::max(new_size, capacity_*2));
+		}
+		for (std::size_t i = size_; i < new_size; i++){
+			data_[i] = T{};
+		}
+		size_ = new_size;
+	}
 
-	iterator insert(const_iterator where, T&& value) { return nullptr; }
+	iterator insert(const_iterator where, T&& value) {
+		size_t pos = static_cast<size_t>(where - begin());
+		if (size_ == capacity_) reserve(capacity_ * 2);
+		for (std::size_t i = size_; i > pos; i--){
+			data_[i] = std::move(data[i - 1]);
+		}
+		data_[pos] = std::move(value);
+		size_++;
+		return begin() + static_cast<difference_type>(pos);
+	}
 
-	iterator insert(const_iterator where, const T& value) { return nullptr; }
+	iterator insert(const_iterator where, const T& value) {
+		size_t pos = static_cast<size_t>(where - begin());
+		if (size_ == capacity_) reserve(capacity_ * 2);
+		for (std::size_t i = 0; size_; i > pos; i--){
+			data_[i] = std::move(data[i-1]);
+		}
+		data_[pos] = value;
+		size_++;
+		return begin() + static_cast<difference_type>(pos);
+	}
 
-	void push_back(T&& value) {}
+	void push_back(T&& value) {
+		if (capacity_ == size_) reserve(capacity_ == 0 ? 1: capacity_ * 2);
+		data_[size_++] = std::move(value);
+	}
 
 	void clear() noexcept {
 		size_ = 0;
 	}
 
-	void push_back(const T& value) {}
+	void push_back(const T& value) {
+		if (capacity_ == size_) reserve(capacity_ == 0 ? 1 : capacity_ * 2);
+		data_[size_++] = value;
+	}
 
 	bool empty() const noexcept { return size_ == 0; }
 
-	void pop_back() { return; }
+	void pop_back() {
+		if (size_ > 0) size_--;
+	}
 
 	friend bool operator==(const simple_vector& lhs, const simple_vector& rhs)
 	{
@@ -250,7 +292,14 @@ class simple_vector
 	{
 		return os;
 	}
-	iterator erase(iterator where) { return nullptr; }
+	iterator erase(iterator where) {
+		size_t pos = static_cast<size_t>(where - begin());
+		for (size_t i = pos; i < size_ - 1; i++){
+			data_[i] = std::move(data_[i+1]);
+		}
+		size_--;
+		return begin() + static_cast<difference_type>(pos);
+	}
 
    private:
 	static bool alphabet_compare(const simple_vector<T>& lhs,

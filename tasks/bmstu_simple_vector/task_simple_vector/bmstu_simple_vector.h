@@ -109,19 +109,38 @@ class simple_vector
 		pointer ptr_ = nullptr;
 	};
 
-	simple_vector() noexcept = default;
+	simple_vector() noexcept =  default;
 
-	~simple_vector() = default;
+	~simple_vector() =  default;
 
-	simple_vector(std::initializer_list<T> init) noexcept {}
+	simple_vector(std::initializer_list<T> init) noexcept : data_(init.size()), size_(init.size()), capacity_(init.size()){
+		std::copy(init.begin(), init.end(), data_.get());
+	}
 
-	simple_vector(const simple_vector& other) {}
+	simple_vector(const simple_vector& other) : data_(other.size_), size_(other.size_), capacity_(other.size_){
+		for (std::size_t i = 0; i < size_; i++){
+			data_[i] = other.data_[i];
+		}
+	}
 
-	simple_vector(simple_vector&& other) noexcept { swap(other); }
+	simple_vector(simple_vector&& other) noexcept : data_(std::move(other.data_)), size_(other.size_), capacity_(other.capacity_) { 
+		other.size_ = 0;
+		other.capacity_ = 0;
+	}
 
-	simple_vector& operator=(const simple_vector& other) { return *this; }
+	simple_vector& operator=(const simple_vector& other) { 
+		if (this != &other){
+			simple_vector tmp(other);
+			swap(tmp);
+		}
+		return *this;
+	}
 
-	simple_vector(size_t size, const T& value = T{}) {}
+	simple_vector(size_t size, const T& value = T{}) : data_(size), size_(size), capacity_(size){
+		for(std::size_t i = 0; i < size_; i++){
+			data_[i] = value;
+		}
+	}
 
 	iterator begin() noexcept { return nullptr; }
 
@@ -150,13 +169,17 @@ class simple_vector
 		return data_.get()[1];
 	}
 
-	size_t size() const noexcept { return 1; }
+	size_t size() const noexcept { return size_; }
 
-	size_t capacity() const noexcept { return 100500; }
+	size_t capacity() const noexcept { return capacity_; }
 
-	void swap(simple_vector& other) noexcept {}
+	void swap(simple_vector& other) noexcept { 
+		data_.swap(other.data_);
+		std::swap(size_, other.size_);
+		std::swap(capacity_, other.capacity_);
+		}
 
-	friend void swap(simple_vector& lhs, simple_vector& rhs) noexcept {}
+	friend void swap(simple_vector& lhs, simple_vector& rhs) noexcept {lhs.swap(rhs);}
 
 	void reserve(size_t new_cap) {}
 
@@ -168,11 +191,13 @@ class simple_vector
 
 	void push_back(T&& value) {}
 
-	void clear() noexcept {}
+	void clear() noexcept {
+		size_ = 0;
+	}
 
 	void push_back(const T& value) {}
 
-	bool empty() const noexcept { return false; }
+	bool empty() const noexcept { return size_ == 0; }
 
 	void pop_back() { return; }
 

@@ -212,7 +212,7 @@ class simple_vector
 	friend void swap(simple_vector& lhs, simple_vector& rhs) noexcept {lhs.swap(rhs);}
 
 	void reserve(size_t new_cap) {
-		if (new_cap < capacity_) return;
+		if (new_cap <= capacity_) return;
 		array_ptr<T> new_arr(new_cap);
 		for (std::size_t i = 0; i < size_; i++){
 			new_arr[i] = std::move(data_[i]);
@@ -233,24 +233,24 @@ class simple_vector
 
 	iterator insert(const_iterator where, T&& value) {
 		size_t pos = static_cast<size_t>(where - begin());
-		if (size_ == capacity_) reserve(capacity_ * 2);
+		if (size_ == capacity_) reserve(capacity_ == 0 ? 1: capacity_ * 2);
 		for (std::size_t i = size_; i > pos; i--){
-			data_[i] = std::move(data[i - 1]);
+			data_[i] = std::move(data_[i - 1]);
 		}
 		data_[pos] = std::move(value);
 		size_++;
-		return begin() + static_cast<difference_type>(pos);
+		return begin() + static_cast<iterator::difference_type>(pos);
 	}
 
 	iterator insert(const_iterator where, const T& value) {
 		size_t pos = static_cast<size_t>(where - begin());
 		if (size_ == capacity_) reserve(capacity_ * 2);
-		for (std::size_t i = 0; size_; i > pos; i--){
-			data_[i] = std::move(data[i-1]);
+		for (std::size_t i = size_; i > pos; i--){
+			data_[i] = std::move(data_[i-1]);
 		}
 		data_[pos] = value;
 		size_++;
-		return begin() + static_cast<difference_type>(pos);
+		return begin() + static_cast<iterator::difference_type>(pos);
 	}
 
 	void push_back(T&& value) {
@@ -304,7 +304,7 @@ class simple_vector
 			data_[i] = std::move(data_[i+1]);
 		}
 		size_--;
-		return begin() + static_cast<difference_type>(pos);
+		return begin() + static_cast<iterator::difference_type>(pos);
 	}
 
    private:
